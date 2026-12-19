@@ -305,13 +305,23 @@ form.msg .btn{width:calc((100% - 14px)/2);justify-content:center;min-height:52px
 (function(){
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.documentElement.classList.add('motion-ok');
-  var els=document.querySelectorAll('.sec-title,.comp-card,.seg-card,.cli-col,.company,.contact-block,.prose h2,.prose p,.video-slot,.page-title');
+  var els=document.querySelectorAll('.sec-title,.comp-card,.seg-card,.cli-col,.company,.contact-block,.prose h2,.prose p,.video-slot,.page-title,.page-photo,.contact-line,form.msg,.link-btn');
   els.forEach(function(el,i){ el.classList.add('reveal'); el.classList.add('d'+(i%4)); });
   if (!('IntersectionObserver' in window)) { els.forEach(function(el){el.classList.add('in')}); return; }
   var io=new IntersectionObserver(function(entries){
     entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
   },{threshold:.12,rootMargin:'0px 0px -40px 0px'});
   els.forEach(function(el){ io.observe(el); });
+  function replay(){
+    var page=document.querySelector('.page.show');
+    if(!page) return;
+    var items=page.querySelectorAll('.reveal');
+    items.forEach(function(el){ el.classList.remove('in'); io.unobserve(el); });
+    void page.offsetWidth;
+    setTimeout(function(){ items.forEach(function(el){ io.observe(el); }); },40);
+  }
+  document.querySelectorAll('[data-page]').forEach(function(a){ a.addEventListener('click',function(){ setTimeout(replay,60); }); });
+  window.addEventListener('hashchange',function(){ setTimeout(replay,60); });
 })();
 </script>
 <style id="mobile-fix">
